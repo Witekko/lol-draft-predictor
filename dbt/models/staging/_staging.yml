@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: stg_games
+    description: "One row per game."
+    columns:
+      - name: game_id
+        data_tests: [unique, not_null]
+      - name: game_ts
+        data_tests:
+          - not_null
+          - dbt_utils_free_future_check   # custom: no games from the future (tests/generic)
+      - name: patch
+        description: "Text, format XX.YY. Missing in a few games."
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+          - patch_format
+      - name: blue_win
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [0, 1]}
+      - name: data_completeness
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['complete', 'partial']}
+
+  - name: stg_team_games
+    description: "One row per team per game."
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [game_id, side]}
+    columns:
+      - name: side
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['Blue', 'Red']}
+      - name: team_id
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: game_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_games'), field: game_id}
+
+  - name: stg_player_games
+    description: "One row per player per game."
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [game_id, side, role]}
+    columns:
+      - name: role
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['top', 'jng', 'mid', 'bot', 'sup']}
+      - name: champion
+        data_tests: [not_null]
+      - name: player_id
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+
+  - name: int_game_quality
+    description: "Reason to exclude a game from modelling; null = valid."
+    columns:
+      - name: game_id
+        data_tests: [unique, not_null]

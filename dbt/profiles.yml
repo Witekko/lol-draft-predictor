@@ -1,0 +1,8 @@
+# Run dbt from the dbt/ folder: dbt looks for profiles.yml in the current directory first.
+lol_draft:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/processed/lol.duckdb
+      threads: 4

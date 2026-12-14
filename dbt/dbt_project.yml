@@ -1,0 +1,23 @@
+name: lol_draft
+version: "0.1.0"
+config-version: 2
+profile: lol_draft
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  lol_draft:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+vars:
+  # Off-season / show tournaments with non-standard draft rules (e.g. mirror picks in DCup 2025).
+  excluded_leagues: ['DCup']

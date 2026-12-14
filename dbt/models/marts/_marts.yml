@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: fct_game_drafts
+    description: "One row per game: teams, bans, champions and players per role, result. Known right after the draft."
+    columns:
+      - name: game_id
+        data_tests: [unique, not_null]
+      - name: blue_win
+        data_tests: [not_null]
+      - name: blue_team_key
+        data_tests: [not_null]
+      - name: red_team_key
+        data_tests: [not_null]
