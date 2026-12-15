@@ -1,0 +1,43 @@
+{
+  "data_from": "2024-01-05",
+  "data_until": "2026-11-15",
+  "games": 30066,
+  "trained_from": "2024-04-01",
+  "side_points": 21.15185235807707,
+  "recent_patches": [
+    "16.18",
+    "16.20",
+    "16.22"
+  ],
+  "ddragon_version": "16.22.1",
+  "models": {
+    "team": {
+      "features": [
+        "rating",
+        "experience"
+      ],
+      "C": 1.0,
+      "weights": {
+        "rating": 0.8472279285763176,
+        "experience": 0.061494147812881574
+      },
+      "intercept": 0.023273952732962067
+    },
+    "draft": {
+      "features": [
+        "rating",
+        "experience",
+        "champions",
+        "counters"
+      ],
+      "C": 1.0,
+      "weights": {
+        "rating": 0.851667682974122,
+        "experience": 0.060589983295404944,
+        "champions": 2.6077975712759724,
+        "counters": 0.9385519798546315
+      },
+      "intercept": 0.018274969707758465
+    }
+  }
+}

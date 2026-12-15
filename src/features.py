@@ -22,6 +22,17 @@ def fit_predict(X, y, train, predict=None):
     return model.predict_proba(X if predict is None else X[predict])[:, 1], model
 
 
+def train_rows(games: pd.DataFrame) -> np.ndarray:
+    """Rows that teach the weights: the train period, without the first months that only warm up histories."""
+    return (games["period"] == "train").to_numpy() & (games["game_ts"] >= FIRST_TRAIN_DAY).to_numpy()
+
+
+def counter_baseline(games: pd.DataFrame, f: pd.DataFrame, fit_rows=None) -> np.ndarray:
+    """Blue's chance from team strength and champions alone. Counters are surprises against it."""
+    rows = train_rows(games) if fit_rows is None else fit_rows
+    return fit_predict(f[TEAM + ["champions"]], games["blue_win"], rows)[0]
+
+
 def _history(games, p, params, per_slot=False):
     kernel = weights(games["patch_order"].nunique(), params["half_life"])
     stats = collect(games, p, params["group"], {"k": kernel})["k"]
@@ -35,8 +46,6 @@ def build_features(games: pd.DataFrame, fit_rows=None) -> pd.DataFrame:
     counters need. Default: the train period.
     """
     is_train = (games["period"] == "train").to_numpy()
-    if fit_rows is None:
-        fit_rows = is_train & (games["game_ts"] >= FIRST_TRAIN_DAY).to_numpy()
     side = side_advantage_points(games.loc[is_train, "blue_win"].mean())
     p = EloModel(side_adv=side, **RATING_PARAMS).run(games)["p_blue"].to_numpy()
 
@@ -47,7 +56,7 @@ def build_features(games: pd.DataFrame, fit_rows=None) -> pd.DataFrame:
     per_champion = _history(games, p, DRAFT_PARAMS["champion"], per_slot=True)   # signed: + helps Blue
     f["champions"] = per_champion.sum(axis=1)
     # Counters: surprises left after team strength AND champion strength are taken into account.
-    expected, _ = fit_predict(f[TEAM + ["champions"]], games["blue_win"], fit_rows)
+    expected = counter_baseline(games, f, fit_rows)
     f["counters"] = _history(games, expected, DRAFT_PARAMS["counter"])
     f["p_rating"] = p
     for j, (s, r) in enumerate((s, r) for s in ("blue", "red") for r in ROLES):

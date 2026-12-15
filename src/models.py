@@ -30,6 +30,16 @@ class DraftModel:
         self.intercept = lr.intercept_[0] - (self.weights * self.mean_).sum()
         return self
 
+    def to_dict(self) -> dict:
+        return {"features": self.features, "C": self.C, "weights": self.weights.to_dict(),
+                "intercept": float(self.intercept)}
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "DraftModel":
+        model = cls(d["features"], d["C"])
+        model.weights, model.intercept = pd.Series(d["weights"])[model.features], d["intercept"]
+        return model
+
     def logit(self, f: pd.DataFrame):
         return self.intercept + f[self.features].to_numpy(float) @ self.weights.to_numpy()
 
