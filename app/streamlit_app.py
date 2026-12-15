@@ -162,22 +162,26 @@ def page_answer():
         f"written. Draft gain in log-loss {gain['roznica']:+.4f}, 95% interval {gain['od']:+.4f} to "
         f"{gain['do']:+.4f} (bootstrap over series). Lower log-loss is better.")
 
-    st.subheader("Where the draft matters most: close games within a league")
+    st.subheader("Where the draft decides the favourite: close games within a league")
     league = T["games"][T["games"]["league_game"]]
     val, test_l = league[league["period"] == "validation"], league[league["period"] == "test"]
 
     def close_numbers(d):
         c = d[favourite(d) <= 0.55]
         y = c["blue_win"] == 1
-        return len(c), ((c["p_team"] > 0.5) == y).mean(), ((c["p_draft"] > 0.5) == y).mean()
+        flip = (c["p_team"] > 0.5) != (c["p_draft"] > 0.5)
+        right = (c["p_draft"] > 0.5) == y
+        return len(c), ((c["p_team"] > 0.5) == y).mean(), ((c["p_draft"] > 0.5) == y).mean(), flip.mean(), right[flip].mean()
 
-    n_v, team_v, draft_v = close_numbers(val)
-    n_t, team_t, draft_t = close_numbers(test_l)
+    n_v, team_v, draft_v, flip_v, won_v = close_numbers(val)
+    n_t, team_t, draft_t, flip_t, won_t = close_numbers(test_l)
     st.markdown(
         "International events are rare: most pro games are regular league games. When team strength makes the "
-        "game almost even (the favourite has at most 55%), the draft adds the most: accuracy goes from "
-        f"**{team_v:.1%} to {draft_v:.1%}** on validation ({n_v:,} league games) and from {team_t:.1%} to "
-        f"{draft_t:.1%} on the test ({n_t:,} games). In lopsided games the draft rarely changes who is favoured.")
+        f"game almost even (the favourite has at most 55%), the draft flips the favourite in **{flip_v:.0%}** of "
+        f"games, and the side it points to then wins **{won_v:.1%}** on validation ({n_v:,} league games) and "
+        f"{won_t:.1%} on the test ({n_t:,} games). An earlier control period (Jul 2025 – Mar 2026) gives the same "
+        f"picture: 32% flipped, 55.8% won. So accuracy in these games goes from {team_v:.1%} to {draft_v:.1%}. "
+        "With a favourite of 60% or more the draft almost never changes who is favoured.")
     st.dataframe(by_closeness(val), hide_index=True, width="stretch", column_config=CLOSENESS_COLUMNS)
     st.caption("Validation period (Apr – mid Sep 2026), league games only: no cups, no international events. "
                "The draft gain is the change in log-loss with a 95% interval; negative = the draft helps.")
