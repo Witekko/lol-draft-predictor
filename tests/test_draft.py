@@ -12,9 +12,12 @@ def make_games(n=40, seed=0):
     for i in range(n):
         champs, players = rng.permutation(12)[:10], rng.permutation(14)[:10]
         row = {"game_id": i, "patch_order": 1401 + i // 10, "blue_win": int(rng.random() < 0.5)}
+        row |= {"blue_label": f"l{rng.integers(3)}", "red_label": f"l{rng.integers(3)}"}
+        picks = rng.permutation(10) + 1
         for j, r in enumerate(ROLES):
             row |= {f"blue_{r}": f"c{champs[j]:02d}", f"red_{r}": f"c{champs[j + 5]:02d}",
-                    f"blue_{r}_player": f"p{players[j]}", f"red_{r}_player": f"p{players[j + 5]}"}
+                    f"blue_{r}_player": f"p{players[j]}", f"red_{r}_player": f"p{players[j + 5]}",
+                    f"blue_{r}_pick": picks[j], f"red_{r}_pick": picks[j + 5]}
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -57,3 +60,12 @@ def test_experience_counts_only_earlier_games():
     games = make_games(1)
     two = pd.concat([games, games], ignore_index=True)
     assert player_experience(two).tolist() == [0, 0]
+
+
+def test_blind_pick_is_a_separate_key():
+    games = make_games(2)
+    games.loc[:, "blue_top"], games.loc[:, "red_top"] = "x", "y"
+    games.loc[0, ["blue_top_pick", "red_top_pick"]] = [1, 2]    # game 0: x picked blind
+    games.loc[1, ["blue_top_pick", "red_top_pick"]] = [2, 1]    # game 1: x picked after y
+    stats = collect(games, np.full(2, 0.5), "champion_blind", {"k": weights(1)})["k"]
+    assert stats["n"][1, 0] == 0    # x as a counter pick has no history yet

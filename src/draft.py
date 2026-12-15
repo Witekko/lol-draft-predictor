@@ -24,6 +24,9 @@ GROUPS = {
     "lane": 5,            # champion vs the direct opponent in the same role
     "counter": 25,        # champion vs every enemy champion
     "synergy": 20,        # pairs of champions in one team
+    "champion_blind": 10, # champion, separately when picked before / after the enemy in its role
+    "team_label": 2,      # any label of a whole team, in columns blue_label / red_label (a duo, a five, a composition type)
+    "label_vs": 1,        # Blue's label against Red's label; mirror matchups are skipped
 }
 
 
@@ -50,6 +53,17 @@ def _slots(g, group):
                  else [(b, r, "") for b, r in product(blue, red)])
         # One key per matchup; the sign says whether Blue has the alphabetically first champion.
         return [((role, b, r), 1) if b <= r else ((role, r, b), -1) for b, r, role in pairs]
+    if group == "champion_blind":
+        def blind(side, enemy, r):
+            own, other = getattr(g, f"{side}_{r}_pick"), getattr(g, f"{enemy}_{r}_pick")
+            return None if pd.isna(own) or pd.isna(other) else bool(own < other)
+        return ([((c, blind("blue", "red", r)), 1) for r, c in zip(ROLES, blue)]
+                + [((c, blind("red", "blue", r)), -1) for r, c in zip(ROLES, red)])
+    if group == "team_label":
+        return [(g.blue_label, 1), (g.red_label, -1)]
+    if group == "label_vs":
+        a, b = g.blue_label, g.red_label
+        return [] if a == b else [((a, b), 1) if a < b else ((b, a), -1)]
     if group == "synergy":
         return ([(tuple(sorted(p)), 1) for p in combinations(blue, 2)]
                 + [(tuple(sorted(p)), -1) for p in combinations(red, 2)])

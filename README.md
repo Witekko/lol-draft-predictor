@@ -33,6 +33,7 @@ python -m src.download 2024 2025 2026   # Oracle's Elixir CSVs -> data/raw
 python -m src.ingest                    # CSV -> Parquet -> data/processed/lol.duckdb
 python -m pytest                        # unit tests (ratings, draft features, model)
 cd dbt && dbt build                     # staging + marts + data-quality tests
+python -m src.champions data/raw/ddragon/champion_16.22.1.json   # champion profiles -> data/champions.csv (once)
 ```
 
 ## Structure
@@ -49,6 +50,6 @@ app/             Streamlit dashboard
 
 ## Data and disclaimer
 
-Match data: [Oracle's Elixir](https://oracleselixir.com/).
+Match data: [Oracle's Elixir](https://oracleselixir.com/). Champion classes and attack range: Riot's [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) (`champion.json`, version 16.22.1, saved in `data/raw/ddragon/`).
 
 LoL Draft Predictor isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
