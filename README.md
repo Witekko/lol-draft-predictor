@@ -31,10 +31,6 @@ streamlit run app/streamlit_app.py  # opens the dashboard
 
 Pages: the answer, a draft simulator (two teams, ten champions, Blue's chance and where it comes from), match predictions since April 2026 with a breakdown per game, team ranking, champion strength, and model performance (log-loss, calibration, by league group, by how close the teams are, and whole series before the draft: the number to compare with bookmakers' pre-match odds). Each prediction in the match table comes from a model trained only on games before its period. The app reads only `app/data/`, not the database.
 
-## Plan
-
-See [PLAN.md](PLAN.md) (in Polish).
-
 ## Setup
 
 ```bash

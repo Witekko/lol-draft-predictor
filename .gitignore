@@ -13,3 +13,10 @@ dbt/logs/
 dbt/dbt_packages/
 .env
 .idea/
+
+# local planning notes (not part of the project)
+PLAN.md
+PREZENTACJA.md
+
+# dbt local user id
+dbt/.user.yml
